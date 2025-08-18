@@ -4,7 +4,7 @@ This program controls an RGB LED connected to a Raspberry Pi 4, creating various
 
 ## Hardware Requirements
 
-- Raspberry Pi 4 (or Pi 3/Zero)
+- Raspberry Pi 4 (or Pi 3/Zero; Raspberry Pi 5 supported via GPIOZero)
 - RGB LED (common anode or common cathode)
 - 3x 220Ω resistors
 - Breadboard and jumper wires
@@ -46,7 +46,8 @@ GPIO16 (Pin 36) → 220Ω → Blue Cathode
 
 2. **Install Python dependencies:**
    ```bash
-   pip3 install -r requirements.txt
+   chmod +x install.sh
+   ./install.sh
    ```
 
 3. **Enable GPIO access:**
@@ -62,10 +63,14 @@ GPIO16 (Pin 36) → 220Ω → Blue Cathode
 
 ## Usage
 
-### Basic Usage
-Run the program to start the automatic pattern cycling:
+### Option A: RPi.GPIO (original implementation)
 ```bash
 python3 rgb_led_controller.py
+```
+
+### Option B: GPIOZero + lgpio (recommended for Bookworm / Pi 5)
+```bash
+python3 rgb_led_gpiozero.py
 ```
 
 ### Available Patterns
@@ -84,48 +89,48 @@ python3 rgb_led_controller.py
 ## Customization
 
 ### Modify Pin Assignments
-Edit the pin constants in `rgb_led_controller.py`:
+Edit the pin constants in `rgb_led_controller.py` or `rgb_led_gpiozero.py`:
 ```python
-RED_PIN = 21    # Change to your desired GPIO pin
-GREEN_PIN = 20  # Change to your desired GPIO pin
-BLUE_PIN = 16   # Change to your desired GPIO pin
+RED_PIN = 21
+GREEN_PIN = 20
+BLUE_PIN = 16
 ```
+
+### Common Anode vs Cathode (GPIOZero version)
+Set `COMMON_ANODE = True` in `rgb_led_gpiozero.py` if your LED is common anode.
 
 ### Add New Patterns
-Create new pattern methods in the `RGBLEDController` class:
-```python
-def _custom_pattern(self):
-    """Your custom pattern here"""
-    # Add your pattern logic
-    pass
-```
-
-Then add it to the `blink_pattern` method and the patterns list in `main()`.
-
-### Adjust Timing
-Modify the `time.sleep()` values in pattern methods to change the speed of effects.
+Create new pattern methods in the controller class and add them to the patterns list.
 
 ## Troubleshooting
 
-### LED Not Lighting Up
-1. Check wiring connections
-2. Verify GPIO pin numbers
-3. Ensure resistors are properly connected
-4. Check if LED is common anode vs common cathode
+### Error: "Cannot determine SOC peripheral base address"
+This comes from `RPi.GPIO` when it cannot detect your SoC or access the peripheral base (commonly on newer OS/kernel or unsupported boards like Pi 5).
 
-### Permission Denied Errors
-1. Add user to gpio group: `sudo usermod -a -G gpio $USER`
-2. Log out and back in, or reboot
-3. Check GPIO permissions: `ls -la /dev/gpiomem`
+Try the following, in order:
+1. Ensure you are running on a Raspberry Pi (not on a PC/WSL/macOS).
+2. Install/update RPi.GPIO to a version that supports Pi 4:
+   ```bash
+   sudo apt install -y python3-rpi.gpio
+   # or
+   pip3 install --upgrade RPi.GPIO==0.7.1
+   ```
+3. Ensure `/dev/gpiomem` exists and you have permissions (log out/in after adding to `gpio` group).
+4. If still failing (e.g., Raspberry Pi OS Bookworm or Raspberry Pi 5), switch to the GPIOZero implementation:
+   ```bash
+   sudo apt install -y python3-gpiozero python3-lgpio rpi-lgpio
+   python3 rgb_led_gpiozero.py
+   ```
+
+### LED Not Lighting Up
+1. Check wiring connections and resistor values (220Ω recommended)
+2. Verify GPIO pin numbers
+3. Confirm LED type (common anode vs common cathode)
+4. Adjust PWM frequency if you observe flicker (RPi.GPIO version)
 
 ### Import Error for RPi.GPIO
-1. Install the package: `pip3 install RPi.GPIO`
-2. Ensure you're running on a Raspberry Pi (not emulated)
-
-### LED Colors Appear Wrong
-1. Verify resistor values (220Ω recommended)
-2. Check if LED is common anode vs common cathode
-3. Adjust PWM frequency if needed
+1. Install the package: `sudo apt install -y python3-rpi.gpio` or `pip3 install RPi.GPIO`
+2. Ensure you're running on a Raspberry Pi
 
 ## Safety Notes
 
