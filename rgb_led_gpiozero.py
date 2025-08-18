@@ -2,7 +2,7 @@
 """
 RGB LED Controller using GPIOZero
 - Works with Raspberry Pi OS (Bullseye/Bookworm) and Pi 4/5 when used with lgpio
-- Requires: python3-gpiozero and python3-lgpio (or rpi-lgpio)
+- Requires: python3-gpiozero and python3-lgpio (or rpi-lgpio) dasfkljasd
 
 Pins:
 - Red: GPIO21
